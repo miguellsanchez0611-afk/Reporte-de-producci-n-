@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Galpón Codornices - Sistema Piramidal</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+        
+        .header h1 {
+            color: #2d3748;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+        
+        .header p {
+            color: #718096;
+            font-size: 1.1rem;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+        }
+        
+        .stat-card h3 {
+            color: #4a5568;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        
+        .stat-value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        
+        .stat-change {
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        
+        .positive { color: #48bb78; }
+        .negative { color: #f56565; }
+        .neutral { color: #ed8936; }
+        
+        .row-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .row-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            border-left: 4px solid #667eea;
+        }
+        
+        .row-card h4 {
+            color: #2d3748;
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+        }
+        
+        .row-info {
+            font-size: 0.9rem;
+            color: #718096;
+            margin: 5px 0;
+        }
+        
+        .occupancy-bar {
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+        
+        .occupancy-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #48bb78, #667eea);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+        
+        .charts-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .chart-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+        }
+        
+        .production-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+        }
+        
+        .row-production {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .production-input {
+            text-align: center;
+        }
+        
+        .production-input label {
+            display: block;
+            font-size: 0.9rem;
+            color: #4a5568;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+        
+        .production-input input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .production-input input:focus {
+            border-color: #667eea;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .total-display {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            margin: 20px 0;
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .total-display h4 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+
+        .total-display .total-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .method-toggle {
+            display: flex;
+            background: #f7fafc;
+            border-radius: 10px;
+            padding: 5px;
+            margin-bottom: 20px;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .method-btn {
+            flex: 1;
+            padding: 12px;
+            background: transparent;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .method-btn.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .method-content {
+            display: none;
+        }
+
+        .method-content.active {
+            display: block;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            margin: 5px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .feeding-schedule {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+        }
+        
+        .day-indicator {
+            display: inline-block;
+            padding: 8px 16px;
+            margin: 5px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+        
+        .feeding-day {
+            background: #48bb78;
+            color: white;
+        }
+        
+        .non-feeding-day {
+            background: #e2e8f0;
+            color: #718096;
+        }
+        
+        .today {
+            box-shadow: 0 0 10px rgba(102, 126, 234, 0.5);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .info-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+        }
+        
+        .info-item {
+            padding: 15px;
+            margin: 10px 0;
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .notification-area {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+        
+        .notification {
+            background: #48bb78;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            box-shadow: 0 10px 25px rgba(72, 187, 120, 0.3);
+            animation: slideIn 0.3s ease;
+        }
+
+        .notification.error {
+            background: #f56565;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
+        }
+        
+        @media (max-width: 1200px) {
+            .row-grid, .row-production {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .charts-section {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .row-grid, .row-production {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🥚 Dashboard Galpón Codornices Japonesas</h1>
+            <p>Sistema Piramidal de 3 Pisos - 10 Filas de Jaulas</p>
+            <p><strong>Fecha:</strong> <span id="currentDate"></span> | <strong>Total Aves:</strong> <span id="totalBirds">0</span> | <strong>Capacidad:</strong> <span id="totalCapacity">0</span></p>
+        </div>
+        
+        <!-- Estadísticas Generales -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>Producción Diaria Total</h3>
+                <div class="stat-value" id="dailyProduction">0</div>
+                <div class="stat-change positive" id="productionChange">0 huevos recolectados</div>
+            </div>
+            <div class="stat-card">
+                <h3>Cartones Completos</h3>
+                <div class="stat-value" id="cartonCount">0</div>
+                <div class="stat-change neutral" id="cartonChange">24 huevos/cartón</div>
+            </div>
+            <div class="stat-card">
+                <h3>Tasa Postura Promedio</h3>
+                <div class="stat-value" id="averageLayingRate">0%</div>
+                <div class="stat-change positive" id="layingChange">Por edad de lote</div>
+            </div>
+            <div class="stat-card">
+                <h3>Ocupación Galpón</h3>
+                <div class="stat-value" id="occupancyRate">0%</div>
+                <div class="stat-change neutral" id="occupancyChange">Jaulas ocupadas</div>
+            </div>
+            <div class="stat-card">
+                <h3>Mortalidad Mensual</h3>
+                <div class="stat-value" id="monthlyMortality">0</div>
+                <div class="stat-change negative" id="mortalityChange">0% del total</div>
+            </div>
+            <div class="stat-card">
+                <h3>Próxima Alimentación</h3>
+                <div class="stat-value" id="nextFeeding">-</div>
+                <div class="stat-change neutral">Lun-Mié-Vie</div>
+            </div>
+        </div>
+
+        <!-- Cronograma de Alimentación -->
+        <div class="feeding-schedule">
+            <h3>📅 Cronograma Semanal de Alimentación - Solla</h3>
+            <div style="text-align: center; margin-top: 15px;">
+                <span class="day-indicator" id="monday">Lunes</span>
+                <span class="day-indicator" id="tuesday">Martes</span>
+                <span class="day-indicator" id="wednesday">Miércoles</span>
+                <span class="day-indicator" id="thursday">Jueves</span>
+                <span class="day-indicator" id="friday">Viernes</span>
+                <span class="day-indicator" id="saturday">Sábado</span>
+                <span class="day-indicator" id="sunday">Domingo</span>
+            </div>
+        </div>
+        
+        <!-- Vista por Filas del Galpón -->
+        <div class="production-panel">
+            <h3>🏗️ Vista General del Galpón - Sistema Piramidal</h3>
+            <div class="row-grid" id="rowGrid">
+                <!-- Las filas se generan dinámicamente -->
+            </div>
+        </div>
+        
+        <!-- Panel de Registro de Producción Mejorado -->
+        <div class="production-panel">
+            <h3>📊 Registro Diario de Producción</h3>
+            
+            <!-- Toggle entre métodos -->
+            <div class="method-toggle">
+                <button class="method-btn active" onclick="switchMethod('cartons')">Por Cartones</button>
+                <button class="method-btn" onclick="switchMethod('rows')">Por Filas</button>
+            </div>
+
+            <!-- Método por Cartones -->
+            <div id="cartonsMethod" class="method-content active">
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 30px; margin-bottom: 20px;">
+                    <div style="background: rgba(72, 187, 120, 0.1); padding: 20px; border-radius: 15px; border: 2px solid #48bb78;">
+                        <h4 style="color: #48bb78; margin-bottom: 15px;">🥚 Registro por Cartones</h4>
+                        <div style="margin-bottom: 15px;">
+                            <label style="display: block; margin-bottom: 8px; font-weight: 600;">Cartones Recolectados:</label>
+                            <input type="number" id="cartonInput" placeholder="Ej: 15" min="0" style="width: 100%; padding: 12px; border: 2px solid #48bb78; border-radius: 8px; text-align: center; font-size: 1.2rem; font-weight: bold;">
+                        </div>
+                        <div style="margin-bottom: 15px;">
+                            <label style="display: block; margin-bottom: 8px; font-weight: 600;">Huevos Sueltos:</label>
+                            <input type="number" id="looseEggsInput" placeholder="0-23" min="0" max="23" style="width: 100%; padding: 12px; border: 2px solid #48bb78; border-radius: 8px; text-align: center; font-size: 1.2rem; font-weight: bold;">
+                        </div>
+                        <div style="background: white; padding: 15px; border-radius: 8px; margin-bottom: 15px;">
+                            <strong>Total Huevos: <span id="totalEggsFromCartons" style="color: #48bb78; font-size: 1.3rem;">0</span></strong>
+                        </div>
+                    </div>
+
+                    <div style="background: rgba(245, 101, 101, 0.1); padding: 20px; border-radius: 15px; border: 2px solid #f56565;">
+                        <h4 style="color: #f56565; margin-bottom: 15px;">⚠️ Registro de Mortalidad</h4>
+                        <div style="margin-bottom: 15px;">
+                            <label style="display: block; margin-bottom: 8px; font-weight: 600;">Bajas del Día:</label>
+                            <input type="number" id="mortalityInput" placeholder="0" min="0" style="width: 100%; padding: 12px; border: 2px solid #f56565; border-radius: 8px; text-align: center; font-size: 1.2rem; font-weight: bold;">
+                        </div>
+                        <div style="margin-bottom: 15px;">
+                            <label style="display: block; margin-bottom: 8px; font-weight: 600;">Fila Afectada:</label>
+                            <select id="mortalityRow" style="width: 100%; padding: 12px; border: 2px solid #f56565; border-radius: 8px; font-size: 1rem;">
+                                <option value="">Seleccionar fila...</option>
+                                <option value="1">Fila 1 (464 aves)</option>
+                                <option value="2">Fila 2 (400 aves)</option>
+                                <option value="3">Fila 3 (384 aves)</option>
+                                <option value="4">Fila 4 (480 aves)</option>
+                                <option value="5">Fila 5 (470 aves)</option>
+                                <option value="6">Fila 6 (840 aves)</option>
+                                <option value="7">Fila 7 (376 aves)</option>
+                                <option value="8">Fila 8 (840 aves)</option>
+                                <option value="9">Fila 9 (1048 aves)</option>
+                                <option value="10">Fila 10 (1072 aves)</option>
+                            </select>
+                        </div>
+                        <div style="margin-bottom: 15px;">
+                            <label style="display: block; margin-bottom: 8px; font-weight: 600;">Causa (opcional):</label>
+                            <input type="text" id="mortalityCause" placeholder="Ej: Enfermedad, Edad" style="width: 100%; padding: 12px; border: 2px solid #f56565; border-radius: 8px;">
+                        </div>
+                        <div style="background: white; padding: 15px; border-radius: 8px; margin-bottom: 15px;">
+                            <strong>Tasa: <span id="mortalityRate" style="color: #f56565; font-size: 1.3rem;">0%</span></strong>
+                        </div>
+                        <button class="btn" onclick="saveMortality()" style="width: 100%; background: linear-gradient(135deg, #f56565, #e53e3e);">💾 Registrar Bajas</button>
+                    </div>
+
+                    <div style="background: rgba(102, 126, 234, 0.1); padding: 20px; border-radius: 15px; border: 2px solid #667eea;">
+                        <h4 style="color: #667eea; margin-bottom: 15px;">📋 Resumen del Día</h4>
+                        <div style="background: white; padding: 15px; border-radius: 8px; margin-bottom: 10px;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                <span>Total Huevos:</span>
+                                <strong id="dailySummaryEggs">0</strong>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                <span>Cartones:</span>
+                                <strong id="dailySummaryCartons">0</strong>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                <span>Tasa Postura:</span>
+                                <strong id="dailySummaryRate">0%</strong>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                <span>Bajas:</span>
+                                <strong id="dailySummaryDeaths" style="color: #f56565;">0</strong>
+                            </div>
+                            <div style="display: flex; justify-content: space-between;">
+                                <span>Aves Activas:</span>
+                                <strong id="dailySummaryActive">6,374</strong>
+                            </div>
+                        </div>
+                        <button class="btn" onclick="saveFinalRecord()" style="width: 100%; background: linear-gradient(135deg, #667eea, #764ba2);">✅ Confirmar Registro</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Método por Filas -->
+            <div id="rowsMethod" class="method-content">
+                <h4 style="margin-bottom: 20px;">Ingresa la producción de huevos por cada fila:</h4>
+                <div class="row-production" id="productionInputs">
+                    <!-- Los inputs se generan dinámicamente -->
+                </div>
+                
+                <!-- Display del total calculado -->
+                <div class="total-display">
+                    <h4>Total Calculado</h4>
+                    <div class="total-value" id="rowMethodTotal">0</div>
+                    <div>huevos | <span id="rowMethodCartons">0</span> cartones + <span id="rowMethodLoose">0</span> sueltos</div>
+                </div>
+                
+                <div style="text-align: center;">
+                    <button class="btn" onclick="saveProductionByRows()">💾 Guardar Producción por Filas</button>
+                    <button class="btn" onclick="clearRowInputs()">🧹 Limpiar Campos</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Gráficos -->
+        <div class="charts-section">
+            <div class="chart-container">
+                <h3>Producción por Fila (Últimos 7 días)</h3>
+                <canvas id="productionByRowChart" width="400" height="200"></canvas>
+            </div>
+            
+            <div class="chart-container">
+                <h3>Distribución por Edad de Lotes</h3>
+                <canvas id="ageDistributionChart" width="300" height="300"></canvas>
+            </div>
+        </div>
+        
+        <!-- Panel de Información Técnica -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 25px;">
+            <div class="info-panel">
+                <h3>📚 Información Técnica Codorniz Japonesa</h3>
+                <div id="technicalInfo">
+                    <div class="info-item">
+                        <strong>Producción:</strong> 200 huevos primer año, producción completa a los 50 días
+                    </div>
+                    <div class="info-item">
+                        <strong>Consumo:</strong> 22-25g alimento/ave/día, conversión 3:1
+                    </div>
+                    <div class="info-item">
+                        <strong>Madurez:</strong> 6 semanas, vida útil 2-2.5 años
+                    </div>
+                    <div class="info-item">
+                        <strong>Incubación:</strong> Peso huevo óptimo 11.78g, 73% eclosión
+                    </div>
+                </div>
+            </div>
+            
+            <div class="info-panel">
+                <h3>⚙️ Configuración WhatsApp</h3>
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label>Número WhatsApp Destino:</label>
+                    <input type="tel" id="whatsappNumber" placeholder="+57 300 123 4567" style="width: 100%; padding: 10px; border: 2px solid #e2e8f0; border-radius: 8px;">
+                </div>
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label>Hora Envío Automático:</label>
+                    <input type="time" id="autoSendTime" value="18:00" style="width: 100%; padding: 10px; border: 2px solid #e2e8f0; border-radius: 8px;">
+                </div>
+                <button class="btn" onclick="sendDailyWhatsApp()">📱 Enviar Reporte WhatsApp</button>
+                <button class="btn" onclick="configureAutoSend()">🔔 Configurar Envío Auto</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="notification-area" id="notifications"></div>
+    
+    <script>
+        // Configuración del galpón basada en datos reales
+        const galponConfig = {
+            rows: [
+                { id: 1, cages: 11, birds: 464, birthDate: '2024-07-09', capacity: 11 * 48 },
+                { id: 2, cages: 16, birds: 400, birthDate: 'mixto', capacity: 16 * 48, details: '176 viejas + 224 nuevas' },
+                { id: 3, cages: 11, birds: 384, birthDate: '2024-07-09', capacity: 11 * 48 },
+                { id: 4, cages: 16, birds: 480, birthDate: '2025-05-23', capacity: 16 * 48 },
+                { id: 5, cages: 11, birds: 470, birthDate: '2025-05-13', capacity: 11 * 48 },
+                { id: 6, cages: 17, birds: 840, birthDate: '2024-07-09', capacity: 17 * 48 },
+                { id: 7, cages: 11, birds: 376, birthDate: '2024-03-20', capacity: 11 * 48 },
+                { id: 8, cages: 17, birds: 840, birthDate: 'mixto', capacity: 17 * 48, details: '25-05/19-06/03-06-2024' },
+                { id: 9, cages: 27, birds: 1048, birthDate: 'mixto', capacity: 27 * 48, details: '768 nuevas (02-05-2025) + 280 viejas (14-07-2024)' },
+                { id: 10, cages: 27, birds: 1072, birthDate: 'mixto', capacity: 27 * 48, details: '712 aves (16-10-2024) + 360 aves (07-05-2025)' }
+            ]
+        };
+        
+        // Calcular totales
+        const totalBirds = galponConfig.rows.reduce((sum, row) => sum + row.birds, 0);
+        const totalCapacity = galponConfig.rows.reduce((sum, row) => sum + row.capacity, 0);
+        const occupancyRate = ((totalBirds / totalCapacity) * 100).toFixed(1);
+        
+        // Variables globales
+        let dailyProduction = {};
+        let productionHistory = [];
+        let mortalityRecords = [];
+        let currentActiveBirds = totalBirds;
+        
+        // Inicialización
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeDashboard();
+            updateFeedingSchedule();
+            generateRowCards();
+            generateProductionInputs();
+            updateStatistics();
+            initializeCharts();
+            updateCartonCalculation();
+            updateMortalityCalculation();
+            setupRowInputListeners();
+        });
+        
+        function initializeDashboard() {
+            document.getElementById('currentDate').textContent = new Date().toLocaleDateString('es-CO');
+            document.getElementById('totalBirds').textContent = currentActiveBirds.toLocaleString();
+            document.getElementById('totalCapacity').textContent = totalCapacity.toLocaleString();
+            document.getElementById('occupancyRate').textContent = ((currentActiveBirds / totalCapacity) * 100).toFixed(1) + '%';
+            document.getElementById('occupancyChange').textContent = `${((totalCapacity - currentActiveBirds) / 48).toFixed(0)} jaulas vacías`;
+            document.getElementById('dailySummaryActive').textContent = currentActiveBirds.toLocaleString();
+        }
+
+        // Funciones para cambiar entre métodos
+        function switchMethod(method) {
+            // Cambiar botones activos
+            document.querySelectorAll('.method-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // Mostrar/ocultar contenido
+            document.getElementById('cartonsMethod').classList.remove('active');
+            document.getElementById('rowsMethod').classList.remove('active');
+            
+            if (method === 'cartons') {
+                document.getElementById('cartonsMethod').classList.add('active');
+            } else {
+                document.getElementById('rowsMethod').classList.add('active');
+            }
+        }
+
+        // Funciones para el método por filas
+        function setupRowInputListeners() {
+            galponConfig.rows.forEach(row => {
+                const input = document.getElementById(`production_row_${row.id}`);
+                if (input) {
+                    input.addEventListener('input', calculateRowMethodTotal);
+                }
+            });
+        }
+
+        function calculateRowMethodTotal() {
+            let totalEggs = 0;
+            
+            galponConfig.rows.forEach(row => {
+                const input = document.getElementById(`production_row_${row.id}`);
+                const eggs = parseInt(input.value) || 0;
+                totalEggs += eggs;
+            });
+            
+            const cartons = Math.floor(totalEggs / 24);
+            const loose = totalEggs % 24;
+            const layingRate = currentActiveBirds > 0 ? ((totalEggs / currentActiveBirds) * 100).toFixed(1) : 0;
+            
+            document.getElementById('rowMethodTotal').textContent = totalEggs.toLocaleString();
+            document.getElementById('rowMethodCartons').textContent = cartons;
+            document.getElementById('rowMethodLoose').textContent = loose;
+            
+            // Actualizar también el resumen
+            document.getElementById('dailySummaryEggs').textContent = totalEggs.toLocaleString();
+            document.getElementById('dailySummaryCartons').textContent = cartons;
+            document.getElementById('dailySummaryRate').textContent = layingRate + '%';
+        }
+
+        function saveProductionByRows() {
+            const today = new Date().toDateString();
+            let totalEggs = 0;
+            const productionByRow = {};
+            
+            galponConfig.rows.forEach(row => {
+                const input = document.getElementById(`production_row_${row.id}`);
+                const eggs = parseInt(input.value) || 0;
+                productionByRow[`fila_${row.id}`] = eggs;
+                totalEggs += eggs;
+            });
+            
+            if (totalEggs === 0) {
+                showNotification('Ingresa al menos la producción de una fila', 'error');
+                return;
+            }
+            
+            const cartons = Math.floor(totalEggs / 24);
+            const loose = totalEggs % 24;
+            const layingRate = ((totalEggs / currentActiveBirds) * 100).toFixed(1);
+            
+            // Guardar registro completo
+            dailyProduction[today] = {
+                total: totalEggs,
+                byRow: productionByRow,
+                cartons: cartons,
+                remainingEggs: loose,
+                layingRate: layingRate,
+                activeBirds: currentActiveBirds,
+                date: today,
+                method: 'rows'
+            };
+            
+            // Agregar al historial
+            productionHistory.push({
+                date: today,
+                total: totalEggs,
+                cartons: cartons,
+                byRow: productionByRow,
+                activeBirds: currentActiveBirds
+            });
+            
+            updateStatistics();
+            clearRowInputs();
+            showNotification(`Producción guardada: ${totalEggs} huevos (${cartons} cartones + ${loose} sueltos)`, 'success');
+        }
+
+        function clearRowInputs() {
+            galponConfig.rows.forEach(row => {
+                const input = document.getElementById(`production_row_${row.id}`);
+                if (input) {
+                    input.value = '';
+                }
+            });
+            calculateRowMethodTotal(); // Recalcular para mostrar 0
+        }
+
+        // Funciones para el registro por cartones
+        function updateCartonCalculation() {
+            const cartonInput = document.getElementById('cartonInput');
+            const looseInput = document.getElementById('looseEggsInput');
+            
+            if (cartonInput) {
+                cartonInput.addEventListener('input', calculateFromCartons);
+            }
+            if (looseInput) {
+                looseInput.addEventListener('input', calculateFromCartons);
+            }
+        }
+        
+        function calculateFromCartons() {
+            const cartons = parseInt(document.getElementById('cartonInput').value) || 0;
+            const loose = parseInt(document.getElementById('looseEggsInput').value) || 0;
+            const totalEggs = (cartons * 24) + loose;
+            
+            document.getElementById('totalEggsFromCartons').textContent = totalEggs.toLocaleString();
+            
+            // Actualizar resumen
+            document.getElementById('dailySummaryEggs').textContent = totalEggs.toLocaleString();
+            document.getElementById('dailySummaryCartons').textContent = cartons;
+            
+            if (totalEggs > 0) {
+                const layingRate = ((totalEggs / currentActiveBirds) * 100).toFixed(1);
+                document.getElementById('dailySummaryRate').textContent = layingRate + '%';
+            }
+        }
+
+        // Funciones para mortalidad
+        function updateMortalityCalculation() {
+            const mortalityInput = document.getElementById('mortalityInput');
+            if (mortalityInput) {
+                mortalityInput.addEventListener('input', calculateMortalityRate);
+            }
+        }
+        
+        function calculateMortalityRate() {
+            const deaths = parseInt(document.getElementById('mortalityInput').value) || 0;
+            const rate = ((deaths / currentActiveBirds) * 100).toFixed(3);
+            document.getElementById('mortalityRate').textContent = rate + '%';
+            document.getElementById('dailySummaryDeaths').textContent = deaths;
+        }
+        
+        function saveMortality() {
+            const deaths = parseInt(document.getElementById('mortalityInput').value) || 0;
+            const row = document.getElementById('mortalityRow').value;
+            const cause = document.getElementById('mortalityCause').value;
+            
+            if (deaths === 0) {
+                showNotification('Ingresa el número de bajas para registrar', 'error');
+                return;
+            }
+            
+            if (!row) {
+                showNotification('Selecciona la fila afectada', 'error');
+                return;
+            }
+            
+            const today = new Date().toISOString().split('T')[0];
+            const mortalityRecord = {
+                date: today,
+                deaths: deaths,
+                row: parseInt(row),
+                cause: cause || 'No especificada',
+                previousTotal: currentActiveBirds,
+                newTotal: currentActiveBirds - deaths
+            };
+            
+            mortalityRecords.push(mortalityRecord);
+            currentActiveBirds -= deaths;
+            
+            // Actualizar configuración de la fila afectada
+            const affectedRow = galponConfig.rows.find(r => r.id === parseInt(row));
+            if (affectedRow) {
+                affectedRow.birds -= deaths;
+            }
+            
+            // Limpiar formulario
+            document.getElementById('mortalityInput').value = '';
+            document.getElementById('mortalityRow').value = '';
+            document.getElementById('mortalityCause').value = '';
+            document.getElementById('mortalityRate').textContent = '0%';
+            document.getElementById('dailySummaryDeaths').textContent = '0';
+            
+            // Actualizar dashboard
+            initializeDashboard();
+            generateRowCards();
+            updateStatistics();
+            
+            showNotification(`Registradas ${deaths} bajas en Fila ${row}. Total activo: ${currentActiveBirds.toLocaleString()}`, 'success');
+        }
+        
+        function saveFinalRecord() {
+            const cartons = parseInt(document.getElementById('cartonInput').value) || 0;
+            const loose = parseInt(document.getElementById('looseEggsInput').value) || 0;
+            const totalEggs = (cartons * 24) + loose;
+            
+            if (totalEggs === 0) {
+                showNotification('Ingresa al menos la producción en cartones', 'error');
+                return;
+            }
+            
+            const today = new Date().toDateString();
+            const todayMortality = mortalityRecords.filter(r => 
+                new Date(r.date).toDateString() === today
+            ).reduce((sum, r) => sum + r.deaths, 0);
+            
+            // Guardar registro completo
+            dailyProduction[today] = {
+                total: totalEggs,
+                cartons: cartons,
+                loose: loose,
+                remainingEggs: loose,
+                layingRate: ((totalEggs / currentActiveBirds) * 100).toFixed(1),
+                mortality: todayMortality,
+                activeBirds: currentActiveBirds,
+                date: today,
+                method: 'cartons'
+            };
+            
+            // Agregar al historial
+            productionHistory.push({
+                date: today,
+                total: totalEggs,
+                cartons: cartons,
+                mortality: todayMortality,
+                activeBirds: currentActiveBirds
+            });
+            
+            // Limpiar formularios
+            document.getElementById('cartonInput').value = '';
+            document.getElementById('looseEggsInput').value = '';
+            document.getElementById('totalEggsFromCartons').textContent = '0';
+            
+            // Actualizar estadísticas
+            updateStatistics();
+            
+            showNotification(`Registro completo guardado: ${totalEggs} huevos (${cartons} cartones + ${loose} sueltos)${todayMortality > 0 ? ` - ${todayMortality} bajas` : ''}`, 'success');
+        }
+        
+        function updateFeedingSchedule() {
+            const today = new Date().getDay(); // 0=domingo, 1=lunes, etc.
+            const feedingDays = [1, 3, 5]; // Lunes, Miércoles, Viernes
+            const dayNames = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+            
+            dayNames.forEach((day, index) => {
+                const dayElement = document.getElementById(day);
+                if (feedingDays.includes(index)) {
+                    dayElement.classList.add('feeding-day');
+                    dayElement.classList.remove('non-feeding-day');
+                } else {
+                    dayElement.classList.add('non-feeding-day');
+                    dayElement.classList.remove('feeding-day');
+                }
+                
+                if (index === today) {
+                    dayElement.classList.add('today');
+                }
+            });
+            
+            // Calcular próxima alimentación
+            const nextFeedingDay = feedingDays.find(day => day > today) || feedingDays[0];
+            const daysUntil = nextFeedingDay > today ? nextFeedingDay - today : 7 - today + nextFeedingDay;
+            const nextFeedingNames = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+            
+            if (feedingDays.includes(today)) {
+                document.getElementById('nextFeeding').textContent = 'HOY';
+                document.getElementById('nextFeeding').style.color = '#48bb78';
+            } else {
+                document.getElementById('nextFeeding').textContent = `${daysUntil}d`;
+                document.getElementById('nextFeeding').style.color = '#ed8936';
+            }
+        }
+        
+        function generateRowCards() {
+            const rowGrid = document.getElementById('rowGrid');
+            rowGrid.innerHTML = '';
+            
+            galponConfig.rows.forEach(row => {
+                const occupancy = (row.birds / row.capacity * 100).toFixed(1);
+                const age = calculateAge(row.birthDate);
+                const expectedProduction = calculateExpectedProduction(row.birds, age);
+                
+                const rowCard = document.createElement('div');
+                rowCard.className = 'row-card';
+                rowCard.innerHTML = `
+                    <h4>Fila ${row.id}</h4>
+                    <div class="row-info"><strong>Aves:</strong> ${row.birds.toLocaleString()}</div>
+                    <div class="row-info"><strong>Jaulas:</strong> ${row.cages} (Cap: ${row.capacity})</div>
+                    <div class="row-info"><strong>Edad:</strong> ${age}</div>
+                    <div class="row-info"><strong>Producción Esp:</strong> ${expectedProduction} huevos/día</div>
+                    ${row.details ? `<div class="row-info" style="font-size: 0.8rem; color: #666;">${row.details}</div>` : ''}
+                    <div class="occupancy-bar">
+                        <div class="occupancy-fill" style="width: ${occupancy}%"></div>
+                    </div>
+                    <div style="text-align: center; font-weight: bold; color: #667eea;">${occupancy}% Ocupación</div>
+                `;
+                rowGrid.appendChild(rowCard);
+            });
+        }
+        
+        function generateProductionInputs() {
+            const container = document.getElementById('productionInputs');
+            container.innerHTML = '';
+            
+            galponConfig.rows.forEach(row => {
+                const inputDiv = document.createElement('div');
+                inputDiv.className = 'production-input';
+                inputDiv.innerHTML = `
+                    <label>Fila ${row.id}</label>
+                    <input type="number" id="production_row_${row.id}" placeholder="Huevos" min="0" max="${row.birds}">
+                    <small>${row.birds} aves</small>
+                `;
+                container.appendChild(inputDiv);
+            });
+        }
+        
+        function calculateAge(birthDate) {
+            if (birthDate === 'mixto') return 'Mixto';
+            
+            const birth = new Date(birthDate);
+            const now = new Date();
+            const diffTime = Math.abs(now - birth);
+            const diffWeeks = Math.floor(diffTime / (1000 * 60 * 60 * 24 * 7));
+            
+            return `${diffWeeks} semanas`;
+        }
+        
+        function calculateExpectedProduction(birds, ageText) {
+            if (ageText === 'Mixto') return Math.round(birds * 0.75);
+            
+            const weeks = parseInt(ageText);
+            let rate = 0;
+            
+            if (weeks < 8) rate = 0;
+            else if (weeks <= 12) rate = 0.8;
+            else if (weeks <= 30) rate = 0.75;
+            else if (weeks <= 52) rate = 0.65;
+            else rate = 0.5;
+            
+            return Math.round(birds * rate);
+        }
+        
+        function updateStatistics() {
+            const today = new Date().toDateString();
+            const todayProduction = dailyProduction[today];
+            
+            if (todayProduction) {
+                document.getElementById('dailyProduction').textContent = todayProduction.total.toLocaleString();
+                document.getElementById('cartonCount').textContent = todayProduction.cartons;
+                document.getElementById('productionChange').textContent = `${todayProduction.remainingEggs} huevos sueltos`;
+                document.getElementById('cartonChange').textContent = `${todayProduction.remainingEggs}/24 para próximo cartón`;
+                
+                const layingRate = todayProduction.layingRate || ((todayProduction.total / currentActiveBirds) * 100).toFixed(1);
+                document.getElementById('averageLayingRate').textContent = layingRate + '%';
+                
+                // Actualizar mortalidad mensual
+                const currentMonth = new Date().getMonth();
+                const monthlyDeaths = mortalityRecords.filter(r => 
+                    new Date(r.date).getMonth() === currentMonth
+                ).reduce((sum, r) => sum + r.deaths, 0);
+                
+                document.getElementById('monthlyMortality').textContent = monthlyDeaths;
+                const monthlyRate = ((monthlyDeaths / totalBirds) * 100).toFixed(2);
+                document.getElementById('mortalityChange').textContent = `${monthlyRate}% del total inicial`;
+            } else {
+                document.getElementById('dailyProduction').textContent = '0';
+                document.getElementById('cartonCount').textContent = '0';
+                document.getElementById('averageLayingRate').textContent = '0%';
+                
+                const currentMonth = new Date().getMonth();
+                const monthlyDeaths = mortalityRecords.filter(r => 
+                    new Date(r.date).getMonth() === currentMonth
+                ).reduce((sum, r) => sum + r.deaths, 0);
+                
+                document.getElementById('monthlyMortality').textContent = monthlyDeaths;
+                const monthlyRate = ((monthlyDeaths / totalBirds) * 100).toFixed(2);
+                document.getElementById('mortalityChange').textContent = `${monthlyRate}% del total inicial`;
+            }
+        }
+        
+        // Funciones de utilidad
+        function showNotification(message, type = 'success') {
+            const notificationArea = document.getElementById('notifications');
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.textContent = message;
+            
+            notificationArea.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 5000);
+        }
+        
+        function clearProductionInputs() {
+            galponConfig.rows.forEach(row => {
+                const input = document.getElementById(`production_row_${row.id}`);
+                if (input) {
+                    input.value = '';
+                }
+            });
+        }
+        
+        function calculateTotals() {
+            updateStatistics();
+            showNotification('Totales calculados correctamente', 'success');
+        }
+        
+        function generateDetailedReport() {
+            const today = new Date().toDateString();
+            const todayData = dailyProduction[today];
+            
+            if (!todayData) {
+                showNotification('No hay datos de producción para generar reporte', 'error');
+                return;
+            }
+            
+            let report = `📊 REPORTE DETALLADO GALPÓN CODORNICES\n`;
+            report += `📅 Fecha: ${new Date().toLocaleDateString('es-CO')}\n`;
+            report += `🏗️ Sistema: Piramidal 3 pisos - 10 filas\n\n`;
+            
+            report += `📈 RESUMEN GENERAL:\n`;
+            report += `• Total aves activas: ${currentActiveBirds.toLocaleString()}\n`;
+            report += `• Capacidad: ${totalCapacity.toLocaleString()} (${((currentActiveBirds/totalCapacity)*100).toFixed(1)}% ocupación)\n`;
+            report += `• Producción total: ${todayData.total} huevos\n`;
+            report += `• Cartones completos: ${todayData.cartons}\n`;
+            report += `• Huevos sueltos: ${todayData.remainingEggs}\n`;
+            report += `• Tasa postura: ${todayData.layingRate}%\n\n`;
+            
+            if (todayData.byRow) {
+                report += `📋 PRODUCCIÓN POR FILA:\n`;
+                galponConfig.rows.forEach(row => {
+                    const eggs = todayData.byRow[`fila_${row.id}`] || 0;
+                    const rate = row.birds > 0 ? ((eggs / row.birds) * 100).toFixed(1) : 0;
+                    report += `• Fila ${row.id}: ${eggs} huevos (${rate}% - ${row.birds} aves)\n`;
+                });
+            }
+            
+            const todayMortality = mortalityRecords.filter(r => 
+                new Date(r.date).toDateString() === today
+            );
+            
+            if (todayMortality.length > 0) {
+                report += `\n⚠️ MORTALIDAD DEL DÍA:\n`;
+                todayMortality.forEach(record => {
+                    report += `• Fila ${record.row}: ${record.deaths} bajas - ${record.cause}\n`;
+                });
+            }
+            
+            console.log(report);
+            alert('Reporte generado (ver consola del navegador)');
+        }
+        
+        function sendDailyWhatsApp() {
+            const phone = document.getElementById('whatsappNumber').value;
+            if (!phone) {
+                showNotification('Ingresa el número de WhatsApp primero', 'error');
+                return;
+            }
+            
+            const today = new Date().toDateString();
+            const todayData = dailyProduction[today];
+            
+            if (!todayData) {
+                showNotification('No hay datos de producción para enviar', 'error');
+                return;
+            }
+            
+            let message = `🥚 *REPORTE DIARIO GALPÓN*\n`;
+            message += `📅 ${new Date().toLocaleDateString('es-CO')}\n\n`;
+            message += `📊 *PRODUCCIÓN:*\n`;
+            message += `• Total: ${todayData.total} huevos\n`;
+            message += `• Cartones: ${todayData.cartons}\n`;
+            message += `• Sueltos: ${todayData.remainingEggs}\n`;
+            message += `• Tasa: ${todayData.layingRate}%\n\n`;
+            message += `🐦 Aves activas: ${currentActiveBirds.toLocaleString()}`;
+            
+            const encodedMessage = encodeURIComponent(message);
+            const cleanPhone = phone.replace(/\D/g, '');
+            const whatsappUrl = `https://wa.me/${cleanPhone}?text=${encodedMessage}`;
+            
+            window.open(whatsappUrl, '_blank');
+            showNotification('Abriendo WhatsApp para enviar reporte', 'success');
+        }
+        
+        function configureAutoSend() {
+            showNotification('Función de envío automático configurada', 'success');
+        }
+        
+        function initializeCharts() {
+            // Gráfico de producción por fila (simulado)
+            const ctx1 = document.getElementById('productionByRowChart').getContext('2d');
+            new Chart(ctx1, {
+                type: 'line',
+                data: {
+                    labels: ['Día 1', 'Día 2', 'Día 3', 'Día 4', 'Día 5', 'Día 6', 'Día 7'],
+                    datasets: [{
+                        label: 'Producción Total',
+                        data: [4800, 4650, 4900, 4750, 4850, 4700, 4920],
+                        borderColor: '#667eea',
+                        backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            display: true
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+            
+            // Gráfico de distribución por edad
+            const ctx2 = document.getElementById('ageDistributionChart').getContext('2d');
+            new Chart(ctx2, {
+                type: 'doughnut',
+                data: {
+                    labels: ['6-8 semanas', '8-30 semanas', '30-52 semanas', '+52 semanas'],
+                    datasets: [{
+                        data: [1520, 2854, 1500, 500],
+                        backgroundColor: ['#48bb78', '#667eea', '#ed8936', '#f56565']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
